@@ -1,5 +1,10 @@
 # 오픈소스 프로젝트 결과보고서
 
+> 최종 제출본은 `docs/REPORT_RetroTalk.hwp`(한글)와 `docs/REPORT_RetroTalk.pdf`입니다.
+> 이 Markdown은 내용 초안이며, 최종 HWP는 `docs/build_report_hwp.py`로 생성했습니다.
+> 최종 보고서에는 실제 실행 화면 17종과 아키텍처/프로토콜/ERD/파일 전송 다이어그램이
+> 포함되어 있습니다.
+
 ## 기본 사항
 
 | 항목 | 내용 |

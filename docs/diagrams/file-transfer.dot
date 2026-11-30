@@ -1,0 +1,33 @@
+digraph FileTransfer {
+  graph [bgcolor="white", pad="0.25", nodesep="0.25", ranksep="0.35",
+         fontname="NanumGothic", fontsize=10];
+  node [shape=box, style="rounded,filled", fontname="NanumGothic", fontsize=9,
+        color="#1F4E79", fillcolor="#EAF1F8", penwidth=1.1, margin="0.10,0.06"];
+  edge [color="#1F4E79", arrowsize=0.65, fontname="NanumGothic", fontsize=8];
+
+  subgraph cluster_up {
+    label="업로드 (Client → Server)"; fontsize=12; fontcolor="#1F4E79";
+    color="#1F4E79"; style="rounded"; margin=10;
+    u1 [label="파일 선택\nSHA-256 계산"];
+    u2 [label="UPLOAD_BEGIN\ntid, room, name, size, sha"];
+    u3 [label="UPLOAD_CHUNK × N\n64KB, offset"];
+    u4 [label="UPLOAD_END\ntid"];
+    u5 [label="서버 SHA-256 검증\n(불일치 시 삭제)"];
+    u6 [label="files/messages 저장\nCHAT + FILE_LIST 브로드캐스트"];
+    u1 -> u2 -> u3 -> u4 -> u5 -> u6;
+  }
+
+  subgraph cluster_down {
+    label="다운로드/이어받기 (Client ↔ Server)"; fontsize=12; fontcolor="#375623";
+    color="#375623"; style="rounded"; margin=10;
+    d1 [label="저장 위치 선택\n.part 크기 = offset", fillcolor="#E2F0D9", color="#375623"];
+    d2 [label="DOWNLOAD\ntid, file_id, offset", fillcolor="#E2F0D9", color="#375623"];
+    d3 [label="READY + CHUNK × N\n64KB", fillcolor="#E2F0D9", color="#375623"];
+    d4 [label="DONE\ntid, file_id, sha", fillcolor="#E2F0D9", color="#375623"];
+    d5 [label="전체 SHA-256 검증\nrename(.part, final)", fillcolor="#E2F0D9", color="#375623"];
+    d6 [label="중단: .part 보존\n→ offset부터 재개", fillcolor="#FFF2CC", color="#BF9000"];
+    d1 -> d2 -> d3 -> d4 -> d5;
+    d3 -> d6 [style=dashed, label="CANCEL"];
+    d6 -> d2 [style=dashed, label="재요청"];
+  }
+}

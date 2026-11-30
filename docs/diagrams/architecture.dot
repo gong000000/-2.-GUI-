@@ -1,0 +1,50 @@
+digraph RetroTalkArchitecture {
+  graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.30", ranksep="0.60",
+         fontname="NanumGothic", fontsize=12];
+  node [shape=box, style="rounded,filled", fontname="NanumGothic", fontsize=10,
+        color="#1F4E79", fillcolor="#EAF1F8", penwidth=1.2, margin="0.12,0.08"];
+  edge [color="#1F4E79", arrowsize=0.7, fontname="NanumGothic", fontsize=9];
+
+  subgraph cluster_client {
+    label="GTK4 Client"; fontsize=13; fontcolor="#1F4E79";
+    color="#1F4E79"; style="rounded"; margin=12;
+    c_main [label="GTK 메인 스레드\nUI / 렌더링 / 이벤트"];
+    c_conn [label="접속 스레드\ngetaddrinfo + connect"];
+    c_recv [label="수신 스레드\nrecv frame → g_idle_add"];
+    c_up   [label="업로드 스레드\nSHA-256 + 64KB 전송"];
+    c_file [label="파일함 / 전송 패널\n진행률·이어받기 UI"];
+  }
+
+  subgraph cluster_server {
+    label="RetroTalk Server (C11)"; fontsize=13; fontcolor="#1F4E79";
+    color="#1F4E79"; style="rounded"; margin=12;
+    s_accept [label="poll() accept 루프\nwake pipe / 종료 처리"];
+    s_session [label="클라이언트 세션 스레드\n프레임 디스패치 / 브로드캐스트"];
+    s_down [label="다운로드 스레드\n파일 → 64KB CHUNK"];
+    s_bot [label="RetroBot\n/help /roll /8ball ..."];
+    s_admin [label="관리자 콘솔/명령\nusers rooms stats kick"];
+  }
+
+  subgraph cluster_storage {
+    label="Storage"; fontsize=13; fontcolor="#375623";
+    color="#375623"; style="rounded"; margin=12;
+    db [shape=cylinder, label="SQLite3\nusers · rooms · room_members\nmessages · files",
+        fillcolor="#FFF2CC", color="#BF9000"];
+    fs [shape=note, label="data/files\n업로드 원본 + .part",
+        fillcolor="#FFF2CC", color="#BF9000"];
+  }
+
+  c_main -> c_conn [label="로그인"];
+  c_conn -> s_accept [label="TCP connect"];
+  s_accept -> s_session [label="accept"];
+  c_recv -> s_session [label="프레임", dir=both];
+  c_recv -> c_main [label="g_idle_add", style=dashed];
+  c_up -> s_session [label="UPLOAD_CHUNK"];
+  s_down -> c_recv [label="CHUNK / DONE"];
+  s_session -> db [label="SQL"];
+  s_session -> fs [label="파일 저장/조회"];
+  s_down -> fs [label="파일 읽기"];
+  s_bot -> s_session [label="봇 메시지"];
+  s_admin -> s_session [label="공지/킥/통계"];
+  c_file -> c_up [label="선택"];
+}

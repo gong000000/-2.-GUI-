@@ -246,6 +246,10 @@ retrotalk/
     ├── PROTOCOL.md
     ├── PLAN.md
     ├── REPORT.md
+    ├── REPORT_RetroTalk.hwp
+    ├── REPORT_RetroTalk.pdf
+    ├── build_report_hwp.py
+    ├── diagrams/
     └── screenshots/
 ```
 
@@ -271,6 +275,14 @@ retrotalk/
 
 > 실제 수행 과정에서 역할을 조정했다면 `docs/REPORT.md`의 5.4 역할 수행 평가를
 > 실제 기록에 맞게 수정하세요.
+
+### 최종 결과보고서
+
+- 한글(HWP): [`docs/REPORT_RetroTalk.hwp`](docs/REPORT_RetroTalk.hwp)
+- PDF: [`docs/REPORT_RetroTalk.pdf`](docs/REPORT_RetroTalk.pdf)
+- 표지, 설계 구성/제한 요소, 아키텍처·프로토콜·ERD·파일 전송 다이어그램,
+  실제 실행 화면 17종, 테스트 결과, 일정/역할/위험 평가를 포함한 27쪽 보고서입니다.
+- HWP는 Windows + 한컴오피스에서 `docs/build_report_hwp.py`로 재생성할 수 있습니다.
 
 ---
 

@@ -1,0 +1,75 @@
+digraph ERD {
+  graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.40", ranksep="0.65",
+         fontname="NanumGothic", fontsize=11];
+  node [shape=plaintext, fontname="NanumGothic", fontsize=9];
+  edge [color="#1F4E79", arrowsize=0.7, fontname="NanumGothic", fontsize=9,
+        penwidth=1.1];
+
+  users [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+      <TR><TD COLSPAN="2" BGCOLOR="#1F4E79"><FONT COLOR="white"><B>users</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT">id</TD><TD ALIGN="LEFT">INTEGER PK</TD></TR>
+      <TR><TD ALIGN="LEFT">username</TD><TD ALIGN="LEFT">TEXT UNIQUE</TD></TR>
+      <TR><TD ALIGN="LEFT">password_hash / salt</TD><TD ALIGN="LEFT">TEXT</TD></TR>
+      <TR><TD ALIGN="LEFT">nickname / avatar</TD><TD ALIGN="LEFT">TEXT</TD></TR>
+      <TR><TD ALIGN="LEFT">status / role / banned</TD><TD ALIGN="LEFT">TEXT / INT</TD></TR>
+      <TR><TD ALIGN="LEFT">created_at / last_seen</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+    </TABLE>>];
+
+  rooms [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+      <TR><TD COLSPAN="2" BGCOLOR="#1F4E79"><FONT COLOR="white"><B>rooms</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT">id</TD><TD ALIGN="LEFT">INTEGER PK</TD></TR>
+      <TR><TD ALIGN="LEFT">name</TD><TD ALIGN="LEFT">TEXT UNIQUE</TD></TR>
+      <TR><TD ALIGN="LEFT">topic</TD><TD ALIGN="LEFT">TEXT</TD></TR>
+      <TR><TD ALIGN="LEFT">owner_id</TD><TD ALIGN="LEFT">FK → users.id</TD></TR>
+      <TR><TD ALIGN="LEFT">is_private</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+      <TR><TD ALIGN="LEFT">password_hash / salt</TD><TD ALIGN="LEFT">TEXT</TD></TR>
+      <TR><TD ALIGN="LEFT">is_system / created_at</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+    </TABLE>>];
+
+  members [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+      <TR><TD COLSPAN="2" BGCOLOR="#375623"><FONT COLOR="white"><B>room_members</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT">room_id</TD><TD ALIGN="LEFT">FK → rooms.id</TD></TR>
+      <TR><TD ALIGN="LEFT">user_id</TD><TD ALIGN="LEFT">FK → users.id</TD></TR>
+      <TR><TD ALIGN="LEFT">joined_at</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+      <TR><TD ALIGN="LEFT">last_read_id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+      <TR><TD ALIGN="LEFT">PK</TD><TD ALIGN="LEFT">(room_id, user_id)</TD></TR>
+    </TABLE>>];
+
+  messages [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+      <TR><TD COLSPAN="2" BGCOLOR="#375623"><FONT COLOR="white"><B>messages</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT">id</TD><TD ALIGN="LEFT">INTEGER PK</TD></TR>
+      <TR><TD ALIGN="LEFT">room_id</TD><TD ALIGN="LEFT">FK → rooms.id</TD></TR>
+      <TR><TD ALIGN="LEFT">sender_id</TD><TD ALIGN="LEFT">FK → users.id</TD></TR>
+      <TR><TD ALIGN="LEFT">kind</TD><TD ALIGN="LEFT">0 chat / 1 system / 2 emote / 3 file</TD></TR>
+      <TR><TD ALIGN="LEFT">content</TD><TD ALIGN="LEFT">TEXT</TD></TR>
+      <TR><TD ALIGN="LEFT">file_id</TD><TD ALIGN="LEFT">FK → files.id</TD></TR>
+      <TR><TD ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+    </TABLE>>];
+
+  files [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+      <TR><TD COLSPAN="2" BGCOLOR="#375623"><FONT COLOR="white"><B>files</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT">id</TD><TD ALIGN="LEFT">INTEGER PK</TD></TR>
+      <TR><TD ALIGN="LEFT">room_id</TD><TD ALIGN="LEFT">FK → rooms.id</TD></TR>
+      <TR><TD ALIGN="LEFT">uploader_id</TD><TD ALIGN="LEFT">FK → users.id</TD></TR>
+      <TR><TD ALIGN="LEFT">name / size</TD><TD ALIGN="LEFT">TEXT / INTEGER</TD></TR>
+      <TR><TD ALIGN="LEFT">sha256</TD><TD ALIGN="LEFT">TEXT (64 hex)</TD></TR>
+      <TR><TD ALIGN="LEFT">stored_path</TD><TD ALIGN="LEFT">TEXT</TD></TR>
+      <TR><TD ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+    </TABLE>>];
+
+  { rank=same; users; rooms; }
+  { rank=same; members; messages; files; }
+
+  users -> members [label="1 : N"];
+  rooms -> members [label="1 : N"];
+  rooms -> messages [label="1 : N"];
+  users -> messages [label="1 : N"];
+  rooms -> files [label="1 : N"];
+  users -> files [label="1 : N"];
+  files -> messages [label="1 : N\n(file_id)"];
+}

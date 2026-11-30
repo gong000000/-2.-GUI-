@@ -1,0 +1,22 @@
+digraph Protocol {
+  graph [bgcolor="white", pad="0.25", fontname="NanumGothic", fontsize=11];
+  node [shape=plaintext, fontname="NanumGothic"];
+
+  control [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7">
+      <TR><TD COLSPAN="5" BGCOLOR="#1F4E79"><FONT COLOR="white"><B>제어 프레임 (8바이트 헤더 + payload)</B></FONT></TD></TR>
+      <TR><TD BGCOLOR="#D9E2F3">type</TD><TD BGCOLOR="#D9E2F3">flags</TD><TD BGCOLOR="#D9E2F3">reserved</TD><TD BGCOLOR="#D9E2F3">length</TD><TD BGCOLOR="#D9E2F3">payload</TD></TR>
+      <TR><TD>1 byte</TD><TD>1 byte</TD><TD>2 bytes</TD><TD>4 bytes (BE)</TD><TD>length bytes</TD></TR>
+      <TR><TD COLSPAN="5" ALIGN="LEFT">payload = UTF-8 field1 [NUL] field2 [NUL] ... (NUL 구분)</TD></TR>
+    </TABLE>>];
+
+  chunk [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7">
+      <TR><TD COLSPAN="4" BGCOLOR="#375623"><FONT COLOR="white"><B>파일 청크 프레임 (FILE_CHUNK / FILE_UPLOAD_CHUNK)</B></FONT></TD></TR>
+      <TR><TD BGCOLOR="#E2F0D9">transfer_id</TD><TD BGCOLOR="#E2F0D9">offset</TD><TD BGCOLOR="#E2F0D9">data_len</TD><TD BGCOLOR="#E2F0D9">data</TD></TR>
+      <TR><TD>u32 (BE)</TD><TD>u64 (BE)</TD><TD>u32 (BE)</TD><TD>최대 64 KiB</TD></TR>
+      <TR><TD COLSPAN="4" ALIGN="LEFT">수신 측은 offset == 현재 기록 위치인지 검증</TD></TR>
+    </TABLE>>];
+
+  control -> chunk [style=invis];
+}
