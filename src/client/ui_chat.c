@@ -289,7 +289,8 @@ static void parse_room_list(rt_app_t *app, const rt_fields_t *f)
 
 static void parse_user_list(rt_app_t *app, const rt_fields_t *f, int room_scope)
 {
-    int n = rt_fields_get_int(f, 0, 0);
+    /* ROOM_USERS는 [room_id][count][users...], USER_LIST는 [count][users...] */
+    int n = rt_fields_get_int(f, room_scope ? 1 : 0, 0);
     int idx = room_scope ? 2 : 1;
     GList *users = NULL;
     for (int i = 0; i < n && idx + 5 < f->count; ++i) {
