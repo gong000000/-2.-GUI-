@@ -280,8 +280,10 @@ retrotalk/
 
 - 한글(HWP): [`docs/REPORT_RetroTalk.hwp`](docs/REPORT_RetroTalk.hwp)
 - PDF: [`docs/REPORT_RetroTalk.pdf`](docs/REPORT_RetroTalk.pdf)
-- 표지, 설계 구성/제한 요소, 아키텍처·프로토콜·ERD·파일 전송 다이어그램,
-  실제 실행 화면 17종, 테스트 결과, 일정/역할/위험 평가를 포함한 27쪽 보고서입니다.
+- 표지, 설계 구성/제한 요소, 아키텍처·프로토콜·ERD·파일 전송 다이어그램 4종,
+  실제 실행 화면 20종, 테스트 결과, 일정/역할/위험 평가를 포함한 28쪽 보고서입니다.
+- 5.1 구현 내용에는 회원가입/로그인 오류, 채팅방, 파일 저장, RetroBot,
+  타이핑/넛지 화면을 추가로 캡처해 기능별 설명과 함께 수록했습니다.
 - HWP는 Windows + 한컴오피스에서 `docs/build_report_hwp.py`로 재생성할 수 있습니다.
 
 ---

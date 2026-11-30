@@ -31,7 +31,9 @@ FIGS.mkdir(parents=True, exist_ok=True)
 HWP_PATH = TMP / "RetroTalk_Report.hwp"
 PDF_PATH = TMP / "RetroTalk_Report.pdf"
 
-hwp = Hwp()
+# 새 문서를 강제로 생성한다. Hwp() 기본값은 실행 중인 한컴 문서에 붙기 때문에
+# 이전 보고서가 열려 있으면 내용이 뒤에 덧붙는다.
+hwp = Hwp(new=True)
 
 NAVY = hwp.rgb_color(31, 78, 121)
 DARK = hwp.rgb_color(51, 51, 51)
@@ -140,6 +142,22 @@ def table(headers, rows, cap=None, size=8.5, align="Left"):
     df = pd.DataFrame(rows, columns=headers)
     hwp.table_from_data(df, index=False, header=True, header_bold=True,
                         treat_as_char=True, cell_fill=(217, 226, 243))
+
+    # 표 셀은 기본 문단 모양이 양쪽 정렬이라 짧은 영문 토큰이 줄마다 과도하게
+    # 늘어난다. 셀을 하나씩 돌며 왼쪽 정렬로 바꿔 표를 촘촘하게 만든다.
+    try:
+        nr, nc = len(rows) + 1, len(headers)
+        if hwp.get_into_nth_table(-1):
+            for i in range(nr * nc):
+                hwp.set_para(AlignType="Left", LineSpacing=118,
+                             PrevSpacing=0, NextSpacing=0)
+                if i < nr * nc - 1:
+                    hwp.TableRightCell()
+            hwp.HAction.Run("MoveDocEnd")
+            hwp.Cancel()
+    except Exception as e:
+        print("table cell align skipped:", e)
+
     hwp.HAction.Run("MoveDocEnd")
     hwp.BreakPara()
     font(9.5)
@@ -305,8 +323,6 @@ try:
       "프로토콜·DB·파일 전송·GUI·구현을 다룬다. 5장은 구현 결과와 테스트, 완성도, "
       "일정, 역할, 위험 처리, 향후 개선을 정리하고 6장에서 소감을 기술한다.")
 
-    pagebreak()
-
     # -----------------------------------------------------------------------
     # 2. 설계 구성 요소
     # -----------------------------------------------------------------------
@@ -465,8 +481,6 @@ try:
     ])
 
     pagebreak()
-
-    pagebreak()
     h2("4.3 프로토콜 설계")
     p("RetroTalk는 TCP 위에 8바이트 길이 프레임을 사용한다. 제어 메시지는 NUL로 "
       "구분한 UTF-8 필드의 연속이고, 파일 청크만 바이너리 헤더를 사용한다. "
@@ -516,7 +530,6 @@ try:
       "바이너리 헤더를 사용한다. 프레임 길이는 헤더의 length 필드로 먼저 "
       "검증하므로 수신 측이 임의 크기의 payload를 할당하지 않는다.")
 
-    pagebreak()
     h2("4.4 데이터베이스 설계")
     p("SQLite3에 users, rooms, room_members, messages, files 5개 테이블을 두었다. "
       "외래키로 참조 무결성을 유지하고, WAL, busy_timeout, prepared statement, "
@@ -534,8 +547,6 @@ try:
         ("messages", "id, room_id, sender_id, kind, content, file_id, created_at — 채팅/시스템/파일 메시지"),
         ("files", "id, room_id, uploader_id, name, size, sha256, stored_path — 파일 메타데이터"),
     ], cap="<표 9> 데이터베이스 스키마")
-
-    pagebreak()
 
     h2("4.5 파일 전송 설계")
     p("파일 전송은 FTP의 STOR/RETR/REST 개념을 참고했다. 업로드는 클라이언트가 "
@@ -572,8 +583,6 @@ try:
         ("TYPE I", "항상 바이너리"),
         ("무결성 검사 없음", "SHA-256 필수 (손상/변조 검출)"),
     ], cap="<표 10> FTP와 RetroTalk 파일 전송 비교")
-
-    pagebreak()
 
     # -----------------------------------------------------------------------
     # 4.6 GUI
@@ -612,8 +621,6 @@ try:
         "send_lock: 한 클라이언트에 대한 프레임 경계 보장",
         "transfer->lock: 진행률(done) 보호, atomic cancel",
     ])
-
-    pagebreak()
 
     # -----------------------------------------------------------------------
     # 4.7 구현
@@ -675,31 +682,32 @@ try:
     h1("5. 프로젝트 결과")
 
     h2("5.1 프로젝트 구현 내용")
-    p("필수 요구사항 4개와 차별화 기능을 모두 구현했다. 기능 체크리스트는 다음과 "
-      "같다.")
-    table(["구분 · 기능", "상태"], [
-        ("필수 · 회원가입/로그인/중복 ID/비밀번호 해시", "완료"),
-        ("필수 · 채팅방 생성/입장/퇴장, 공개/비공개", "완료"),
-        ("필수 · 1:N 채팅, 히스토리, 사용자/방/멤버 목록", "완료"),
-        ("필수 · GTK4 GUI (로그인/로비/채팅/파일함)", "완료"),
-        ("필수 · 파일 업로드/다운로드/진행률", "완료"),
-        ("시그니처 · offset 이어받기 + SHA-256", "완료"),
-        ("시그니처 · Win95/CRT/Amber 테마", "완료"),
-        ("차별화 · RetroBot, 넛지, 타이핑/읽음", "완료"),
-        ("관리 · 관리자 콘솔/킥/공지/통계", "완료"),
-    ], cap="<표 12> 기능 체크리스트")
-
+    p("필수 요구사항 4개와 차별화 기능을 모두 구현했고, 기능별 구현 내용과 실제 "
+      "실행 화면을 함께 정리했다. 먼저 서버 콘솔 실행 화면을 보이고, 이어서 각 "
+      "기능의 구현 방식과 실행 증적을 표로 요약한다.")
     p("서버는 실행 시 배너와 콘솔 명령 안내를 출력하고, users/rooms/stats/motd/"
-      "kick/ban/shutdown 명령을 제공한다. 아래는 실제 서버 콘솔 실행 화면이다.")
+      "kick/ban/shutdown 명령을 제공한다.")
     figure(prepare_terminal("server-console.png"),
-           "<그림 16> 서버 콘솔 실행 화면", max_w=150, max_h=100)
+           "<그림 16> 서버 콘솔 실행 화면", max_w=135, max_h=60)
+    p("표 12는 각 기능의 구현 방식과 실행 증적을 요약한 것이다.")
+    table(["구분 · 기능", "구현 방식 · 실행 결과"], [
+        ("필수 · 회원가입/로그인", "PBKDF2-SHA256(120k), UNIQUE, 오류 처리 — 그림 5·6·18·19"),
+        ("필수 · 채팅방 생성/입장", "rooms/room_members, owner 입장, 비밀번호 — 그림 10·12·20"),
+        ("필수 · 1:N 채팅/히스토리", "messages, HISTORY 50, unread/read — 그림 7·12"),
+        ("필수 · GTK4 GUI", "GtkStack/Paned/TextView, 4개 화면 — 그림 5~15"),
+        ("필수 · 파일 업로드/다운로드", "UPLOAD/DOWNLOAD, 진행률·파일함 — 그림 14·15·21"),
+        ("시그니처 · 이어받기/SHA-256", ".part+offset, 전체 체크섬 — 그림 17, 표 13"),
+        ("시그니처 · 레트로 테마", "GtkCssProvider, Ctrl+T — 그림 8·9"),
+        ("차별화 · 봇/넛지/타이핑", "RetroBot, NUDGE, TYPING, READ — 그림 22~24"),
+        ("관리 · 관리자 콘솔", "users/rooms/stats/motd/kick — 그림 16"),
+    ], cap="<표 12> 기능별 구현 내용과 실행 결과", size=8.0)
 
-    h3("5.1.1 테스트 결과")
+    h3("5.1.1 전체 테스트 결과")
     p("단위 테스트 3종과 실제 서버를 기동하는 통합 테스트를 수행했다. 통합 "
       "테스트는 임시 DB/파일 디렉터리를 만들고, 실제 TCP 클라이언트로 회원가입부터 "
       "파일 이어받기까지 검증한다.")
     figure(prepare_terminal("test-results.png"),
-           "<그림 17> make test 실행 결과", max_w=150, max_h=100)
+           "<그림 17> make test 실행 결과", max_w=145, max_h=95)
 
     table(["테스트", "검증 내용 · 결과"], [
         ("test_protocol", "프레임/필드/파일 청크 직렬화, 600개 필드 — PASS"),
@@ -716,7 +724,100 @@ try:
       "FILE_CHUNK, FILE_DONE과 클라이언트의 offset 계산, 체크섬 검증이 함께 "
       "검증된다.")
 
-    h3("5.1.2 시연 시나리오")
+    h3("5.1.2 회원가입/로그인")
+    p("회원가입은 아이디(3~31자), 비밀번호(4~64자), 닉네임을 입력받고 중복 아이디를 "
+      "검사한 뒤 PBKDF2-HMAC-SHA256(120,000회, 16바이트 랜덤 솔트)으로 비밀번호를 "
+      "저장한다. 가입 성공 시 자동으로 로그인되어 #lobby로 이동한다. 로그인은 "
+      "저장된 솔트/해시를 이용해 비밀번호를 검증하고, 차단 계정 여부를 확인한 뒤 "
+      "세션을 시작한다. 같은 계정의 기존 접속이 있으면 새 접속으로 교체한다.")
+    p("잘못된 비밀번호와 중복 아이디는 서버가 ERROR 프레임으로 알려주고, "
+      "클라이언트는 연결을 유지한 채 로그인/회원가입 화면에 오류 메시지를 표시한다. "
+      "아래 두 화면은 실제 오류 처리 결과이다.")
+    figure(prepare_shot("login-error.png"), "<그림 18> 잘못된 비밀번호 로그인 오류",
+           max_w=125, max_h=72)
+    figure(prepare_shot("register-error.png"), "<그림 19> 중복 ID 회원가입 오류",
+           max_w=125, max_h=72)
+
+    h3("5.1.3 채팅방 구성")
+    p("채팅방은 공개방과 비공개방으로 나뉜다. 방을 만들면 생성자가 자동으로 "
+      "owner가 되어 room_members에 등록되고, 공개방은 누구나 입장할 수 있으며 "
+      "비공개방은 4자 이상의 비밀번호를 검증한다. 방 입장/퇴장 시 시스템 메시지가 "
+      "방 멤버에게 브로드캐스트되고, 방 목록에는 멤버 수와 안 읽은 메시지 수가 "
+      "표시된다. 아래는 새로 만든 #retro 방에 입장해 메시지를 보낸 실제 화면이다.")
+    figure(prepare_shot("retro-room.png"), "<그림 20> #retro 방 입장과 채팅",
+           max_w=130, max_h=82)
+    p("방 생성 화면은 그림 10, 방 멤버 목록은 그림 12에서 확인할 수 있다. "
+      "방 이름/주제/공개 여부/비밀번호를 입력하고, 생성 후에는 방 목록과 헤더의 "
+      "멤버 수가 즉시 갱신된다.")
+
+    h3("5.1.4 1:N 채팅과 히스토리")
+    p("채팅 메시지는 messages 테이블에 저장되고, 서버가 같은 방의 모든 온라인 "
+      "멤버에게 CHAT 프레임을 브로드캐스트한다. 클라이언트는 방에 입장할 때 "
+      "HISTORY로 최근 50개 메시지를 받아 이전 대화를 복원하고, 현재 방의 메시지를 "
+      "읽으면 READ로 last_read_id를 갱신한다. 방 목록의 unread 배지와 채팅 상단의 "
+      "'읽음: 사용자 (message #)' 표시가 이 상태를 보여준다. 사용자/방/멤버 목록은 "
+      "USER_LIST, ROOM_LIST, ROOM_USERS로 각각 갱신된다. 실행 화면은 그림 7(채팅), "
+      "그림 12(멤버 목록), 그림 20(#retro 히스토리)에 포함되어 있다.")
+
+    h3("5.1.5 GTK4 GUI")
+    p("GUI는 GtkApplicationWindow 위에 GtkStack(로그인/채팅), GtkPaned(사이드바/"
+      "채팅), GtkTextView(채팅), GtkListBox(방/사용자/파일/전송), GtkProgressBar"
+      "(전송)를 조합해 구성했다. 로그인/회원가입은 그림 5·6, 로비/채팅은 그림 7, "
+      "테마는 그림 8·9, 파일함은 그림 15에서 확인할 수 있다. 위젯은 GTK 메인 "
+      "스레드에서만 접근하고, 네트워크 수신 스레드는 g_idle_add()로 UI 이벤트를 "
+      "전달한다.")
+
+    h3("5.1.6 파일 업로드/다운로드")
+    p("파일은 [FILE] 버튼으로 선택한다. 클라이언트는 파일 SHA-256을 계산해 "
+      "FILE_UPLOAD_BEGIN에 담고, 64KB 청크를 FILE_UPLOAD_CHUNK로 전송한 뒤 "
+      "FILE_UPLOAD_END로 마무리한다. 서버는 전체 SHA-256을 검증한 후 files/"
+      "messages에 저장하고, 방에 파일 메시지와 FILE_LIST를 브로드캐스트한다. "
+      "전송 패널은 진행률과 완료 상태를 보여주며, 파일함에서는 업로더/크기/시간을 "
+      "확인하고 [받기]로 다운로드한다.")
+    p("다운로드 시 저장 위치를 선택하면 FILE_DOWNLOAD가 시작되고, 서버는 "
+      "FILE_READY → FILE_CHUNK × N → FILE_DONE 순서로 전송한다. 아래는 [받기] 후 "
+      "저장 대화상자가 열린 실제 화면이다. 저장을 누르면 .part 파일에 기록한 뒤 "
+      "전체 SHA-256을 검증하고 최종 파일로 rename한다.")
+    figure(prepare_shot("file-save.png"), "<그림 21> 파일 다운로드 저장 대화상자",
+           max_w=120, max_h=74)
+    p("업로드 완료/전송 패널은 그림 14, 파일함은 그림 15에서 확인할 수 있다.")
+
+    h3("5.1.7 이어받기와 SHA-256")
+    p("다운로드 중 취소하면 .part 파일을 남기고, 다시 요청할 때 .part 크기를 "
+      "offset으로 보내 그 위치부터 이어받는다. 완료 시 전체 파일의 SHA-256을 "
+      "계산해 서버가 보낸 값과 비교하고, 일치할 때만 최종 파일로 rename한다. "
+      "통합 테스트는 300KB+ 파일을 100KB 지점에서 중단한 뒤 이어받아 전체 "
+      "SHA-256이 일치하는지 검증했고, 결과는 그림 17과 표 13에 포함되어 있다.")
+
+    h3("5.1.8 레트로 테마")
+    p("Win95/CRT/Amber 3개 테마를 GtkCssProvider로 구현했고, window의 CSS class를 "
+      "교체해 즉시 전환한다. Win95는 회색 베벨과 네이비 타이틀, CRT는 검정/녹색 "
+      "모니터, Amber는 갈색/호박색 터미널 감성을 재현했다. Ctrl+T 또는 [테마] "
+      "버튼으로 전환하며, 실제 화면은 그림 8(CRT)·그림 9(Amber)에 있다.")
+
+    h3("5.1.9 RetroBot, 넛지, 타이핑/읽음")
+    p("RetroBot은 서버에 내장된 봇으로 /help, /time, /roll, /8ball, /joke, /who, "
+      "/motd 명령을 처리한다. 아래는 #lobby에서 /help를 입력했을 때 RetroBot이 "
+      "명령 목록을 응답한 실제 화면이다.")
+    figure(prepare_shot("retrobot.png"), "<그림 22> RetroBot /help 응답",
+           max_w=105, max_h=64)
+    p("타이핑 표시는 입력 중 이벤트를 2초에 한 번만 보내고, 같은 방의 다른 "
+      "사용자에게 '닉네임님이 입력 중...'으로 표시한다. 넛지는 10초 쿨다운을 두고, "
+      "수신자의 채팅 영역을 노란색/빨간색으로 깜빡인 뒤 시스템 메시지를 남긴다. "
+      "읽음 표시는 READ_STATE로 방 멤버에게 전달되어 채팅 상단에 표시된다.")
+    figure(prepare_shot("typing.png"), "<그림 23> 타이핑 표시",
+           max_w=125, max_h=78)
+    figure(prepare_shot("nudge.png"), "<그림 24> 넛지 플래시와 시스템 메시지",
+           max_w=125, max_h=78)
+
+    h3("5.1.10 관리자 콘솔")
+    p("서버 콘솔은 users, rooms, stats, motd, kick, ban, unban, shutdown 명령을 "
+      "제공한다. admin 아이디로 가입한 계정은 관리자 역할을 받아 /motd, /kick, "
+      "/ban, /unban, /shutdown 명령도 사용할 수 있다. 그림 16은 stats/users/rooms "
+      "명령을 실행한 실제 콘솔 화면이며, 킥/차단 시 대상 클라이언트에 KICKED를 "
+      "보내고 DB의 banned 상태를 갱신한다.")
+
+    h3("5.1.11 시연 시나리오")
     bullets([
         "서버 실행 → 클라이언트 3개 실행 → alice/bob/carol 회원가입 또는 로그인",
         "#lobby 채팅, /help로 RetroBot 호출, /roll 2d6, /8ball 질문",
@@ -775,8 +876,6 @@ try:
         ("범위 팽창", "일정 지연 → 필수/시그니처/스트레치 구분, 음성/영상/E2E 제외"),
     ], cap="<표 16> 위험 처리")
 
-    pagebreak()
-
     # -----------------------------------------------------------------------
     # 6. 소감
     # -----------------------------------------------------------------------
@@ -800,8 +899,6 @@ try:
     p("다음 단계로는 TLS 전송 암호화, 업로드 이어받기, 오프라인 귓속말, P2P 직접 "
       "전송, 다중 서버/페더레이션을 고려할 수 있다. 이번 프로젝트는 ‘작지만 "
       "끝까지 동작하는 메신저’를 목표로 했고, 그 목표는 달성했다고 생각한다.")
-
-    pagebreak()
 
     # -----------------------------------------------------------------------
     # 참고문헌 / 부록
