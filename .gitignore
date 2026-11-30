@@ -1,0 +1,21 @@
+# build artifacts
+build/
+*.o
+*.d
+*.a
+*.so
+
+# runtime data
+data/
+*.log
+*.part
+
+# demo downloads
+downloaded.txt
+retrotalk-upload.txt
+
+# editor/OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

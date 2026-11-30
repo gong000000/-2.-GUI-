@@ -1,0 +1,683 @@
+/* ============================================================
+   RetroTalk 95 - GTK4 stylesheet
+   Win95 / CRT / Amber 세 가지 테마
+   ============================================================ */
+
+.retro-root {
+    font-family: "NanumGothic", "Noto Sans CJK KR", "Malgun Gothic",
+                 "DejaVu Sans", sans-serif;
+}
+
+.retro-title {
+    font-family: "DejaVu Sans Mono", "Consolas", monospace;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.retro-subtitle {
+    font-size: 14px;
+}
+
+.retro-footer {
+    font-size: 10px;
+    opacity: 0.75;
+}
+
+.retro-header-title {
+    font-family: "DejaVu Sans Mono", "Consolas", monospace;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.retro-form-label {
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.retro-profile-nick {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.retro-profile-status {
+    font-size: 11px;
+    opacity: 0.8;
+}
+
+.retro-section-title {
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.retro-avatar {
+    font-size: 26px;
+    padding: 2px 6px;
+}
+
+.retro-avatar-small {
+    font-size: 16px;
+}
+
+.retro-online { color: #008000; font-weight: bold; }
+.retro-offline { color: #808080; }
+.retro-unread { color: #cc0000; font-weight: bold; }
+.retro-lock { font-size: 10px; opacity: 0.8; }
+.retro-user-status { font-size: 10px; opacity: 0.75; }
+.retro-typing { font-size: 11px; font-style: italic; opacity: 0.8; }
+.retro-read-label { font-size: 10px; opacity: 0.7; }
+.retro-hint { font-size: 11px; opacity: 0.75; }
+.retro-file-name { font-weight: bold; }
+.retro-file-meta { font-size: 10px; opacity: 0.75; }
+
+.retro-room-title {
+    font-family: "DejaVu Sans Mono", "Consolas", monospace;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.retro-room-topic { font-size: 11px; opacity: 0.8; }
+.retro-room-count { font-size: 11px; }
+.retro-dialog-title {
+    font-family: "DejaVu Sans Mono", "Consolas", monospace;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.retro-clock {
+    font-family: "DejaVu Sans Mono", "Consolas", monospace;
+    font-size: 11px;
+}
+
+.retro-status-text { font-size: 11px; }
+
+.retro-chat {
+    font-family: "DejaVu Sans Mono", "Consolas", monospace;
+    font-size: 13px;
+}
+
+.retro-chat text {
+    background-color: transparent;
+}
+
+/* ---------- Win95 ---------- */
+window.theme-win95 { background-color: #008080; }
+window.theme-win95 .retro-root { background-color: #c0c0c0; color: #000000; }
+window.theme-win95 .retro-title { color: #ffffff; }
+window.theme-win95 .retro-subtitle { color: #ffffff; }
+window.theme-win95 .retro-footer { color: #ffffff; }
+window.theme-win95 .retro-login-bg { background-color: #008080; }
+window.theme-win95 headerbar {
+    background-color: #000080;
+    color: #ffffff;
+    border-radius: 0;
+    min-height: 30px;
+    border: none;
+}
+window.theme-win95 headerbar .retro-header-title { color: #ffffff; }
+window.theme-win95 button {
+    background-color: #c0c0c0;
+    color: #000000;
+    border: 2px outset #ffffff;
+    border-radius: 0;
+    padding: 3px 9px;
+    box-shadow: none;
+    text-shadow: none;
+}
+window.theme-win95 button:hover { background-color: #d0d0d0; }
+window.theme-win95 button:active { border-style: inset; }
+window.theme-win95 .retro-button-primary {
+    background-color: #c0c0c0;
+    color: #000080;
+    font-weight: bold;
+    border: 2px outset #ffffff;
+}
+window.theme-win95 .retro-header-button {
+    background-color: #c0c0c0;
+    color: #000000;
+    border: 1px solid #ffffff;
+    border-right-color: #000000;
+    border-bottom-color: #000000;
+    padding: 1px 7px;
+    font-size: 11px;
+}
+window.theme-win95 .retro-small-button {
+    padding: 1px 6px;
+    font-size: 11px;
+    min-height: 18px;
+}
+window.theme-win95 entry {
+    background-color: #ffffff;
+    color: #000000;
+    border: 2px inset #808080;
+    border-radius: 0;
+    padding: 3px 6px;
+    caret-color: #000000;
+}
+window.theme-win95 .retro-frame {
+    background-color: #c0c0c0;
+    border: 1px solid #808080;
+    border-radius: 0;
+    padding: 4px;
+}
+window.theme-win95 .retro-frame > label {
+    color: #000000;
+    font-weight: bold;
+    font-size: 11px;
+}
+window.theme-win95 .retro-sidebar { background-color: #c0c0c0; }
+window.theme-win95 .retro-roombar {
+    background-color: #c0c0c0;
+    border-bottom: 1px solid #808080;
+}
+window.theme-win95 .retro-statusbar {
+    background-color: #c0c0c0;
+    border-top: 1px solid #ffffff;
+    color: #000000;
+}
+window.theme-win95 .retro-status-text { color: #000000; }
+window.theme-win95 .retro-clock { color: #000000; }
+window.theme-win95 .retro-chat {
+    background-color: #ffffff;
+    color: #111111;
+}
+window.theme-win95 listbox {
+    background-color: #ffffff;
+    border: 2px inset #808080;
+    border-radius: 0;
+}
+window.theme-win95 listbox row {
+    background-color: #ffffff;
+    color: #000000;
+    border-radius: 0;
+    padding: 1px 3px;
+}
+window.theme-win95 listbox row:hover { background-color: #d8d8d8; }
+window.theme-win95 listbox row:selected {
+    background-color: #000080;
+    color: #ffffff;
+}
+window.theme-win95 listbox row:selected label { color: #ffffff; }
+window.theme-win95 .selected-room { background-color: #000080; }
+window.theme-win95 .selected-room label { color: #ffffff; }
+window.theme-win95 progressbar trough {
+    background-color: #ffffff;
+    border: 1px inset #808080;
+    border-radius: 0;
+    min-height: 14px;
+}
+window.theme-win95 progressbar progress {
+    background-color: #000080;
+    border-radius: 0;
+    min-height: 14px;
+}
+window.theme-win95 expander title {
+    background-color: #c0c0c0;
+    color: #000000;
+    font-size: 11px;
+    font-weight: bold;
+}
+window.theme-win95 .retro-dialog { background-color: #c0c0c0; }
+window.theme-win95 .retro-dialog .retro-dialog-title { color: #000080; }
+
+/* ---------- CRT ---------- */
+window.theme-crt { background-color: #061006; }
+window.theme-crt .retro-root { background-color: #0b1f0b; color: #aaffaa; }
+window.theme-crt .retro-title { color: #33ff66; }
+window.theme-crt .retro-subtitle { color: #66cc66; }
+window.theme-crt .retro-footer { color: #33ff66; }
+window.theme-crt .retro-login-bg { background-color: #061006; }
+window.theme-crt headerbar {
+    background-color: #003300;
+    color: #aaffaa;
+    border-radius: 0;
+    min-height: 30px;
+    border-bottom: 1px solid #33ff66;
+}
+window.theme-crt headerbar .retro-header-title { color: #33ff66; }
+window.theme-crt button {
+    background-color: #123312;
+    color: #aaffaa;
+    border: 1px solid #33ff66;
+    border-radius: 0;
+    padding: 3px 9px;
+    box-shadow: none;
+}
+window.theme-crt button:hover { background-color: #1d4d1d; }
+window.theme-crt .retro-button-primary {
+    background-color: #1d4d1d;
+    color: #66ff99;
+    font-weight: bold;
+    border: 1px solid #66ff99;
+}
+window.theme-crt .retro-header-button {
+    background-color: #0b1f0b;
+    color: #33ff66;
+    border: 1px solid #1f4f1f;
+    padding: 1px 7px;
+    font-size: 11px;
+}
+window.theme-crt .retro-small-button {
+    padding: 1px 6px;
+    font-size: 11px;
+    min-height: 18px;
+}
+window.theme-crt entry {
+    background-color: #061006;
+    color: #aaffaa;
+    border: 1px solid #33ff66;
+    border-radius: 0;
+    padding: 3px 6px;
+    caret-color: #33ff66;
+}
+window.theme-crt .retro-frame {
+    background-color: #0a1a0a;
+    border: 1px solid #1f4f1f;
+    border-radius: 0;
+    padding: 4px;
+}
+window.theme-crt .retro-frame > label {
+    color: #66cc66;
+    font-weight: bold;
+    font-size: 11px;
+}
+window.theme-crt .retro-sidebar { background-color: #0b1f0b; }
+window.theme-crt .retro-roombar {
+    background-color: #0a1a0a;
+    border-bottom: 1px solid #1f4f1f;
+}
+window.theme-crt .retro-statusbar {
+    background-color: #003300;
+    border-top: 1px solid #33ff66;
+    color: #aaffaa;
+}
+window.theme-crt .retro-status-text { color: #aaffaa; }
+window.theme-crt .retro-clock { color: #33ff66; }
+window.theme-crt .retro-chat {
+    background-color: #e8ffe8;
+    color: #062006;
+}
+window.theme-crt listbox {
+    background-color: #061006;
+    border: 1px solid #1f4f1f;
+    border-radius: 0;
+}
+window.theme-crt listbox row {
+    background-color: #061006;
+    color: #aaffaa;
+    border-radius: 0;
+    padding: 1px 3px;
+}
+window.theme-crt listbox row:hover { background-color: #123312; }
+window.theme-crt listbox row:selected {
+    background-color: #1d4d1d;
+    color: #66ff99;
+}
+window.theme-crt listbox row:selected label { color: #66ff99; }
+window.theme-crt .selected-room { background-color: #1d4d1d; }
+window.theme-crt .selected-room label { color: #66ff99; }
+window.theme-crt progressbar trough {
+    background-color: #061006;
+    border: 1px solid #1f4f1f;
+    border-radius: 0;
+    min-height: 14px;
+}
+window.theme-crt progressbar progress {
+    background-color: #33ff66;
+    border-radius: 0;
+    min-height: 14px;
+}
+window.theme-crt expander title {
+    background-color: #0b1f0b;
+    color: #33ff66;
+    font-size: 11px;
+    font-weight: bold;
+}
+window.theme-crt .retro-dialog { background-color: #0b1f0b; }
+window.theme-crt .retro-dialog .retro-dialog-title { color: #33ff66; }
+
+/* ---------- Amber ---------- */
+window.theme-amber { background-color: #1a0d00; }
+window.theme-amber .retro-root { background-color: #2a1600; color: #ffd27f; }
+window.theme-amber .retro-title { color: #ffb000; }
+window.theme-amber .retro-subtitle { color: #d99a3a; }
+window.theme-amber .retro-footer { color: #ffb000; }
+window.theme-amber .retro-login-bg { background-color: #1a0d00; }
+window.theme-amber headerbar {
+    background-color: #4a2500;
+    color: #ffd27f;
+    border-radius: 0;
+    min-height: 30px;
+    border-bottom: 1px solid #ffb000;
+}
+window.theme-amber headerbar .retro-header-title { color: #ffb000; }
+window.theme-amber button {
+    background-color: #3a2000;
+    color: #ffd27f;
+    border: 1px solid #ffb000;
+    border-radius: 0;
+    padding: 3px 9px;
+    box-shadow: none;
+}
+window.theme-amber button:hover { background-color: #4d2b00; }
+window.theme-amber .retro-button-primary {
+    background-color: #5a3500;
+    color: #ffd27f;
+    font-weight: bold;
+    border: 1px solid #ffd27f;
+}
+window.theme-amber .retro-header-button {
+    background-color: #2a1600;
+    color: #ffb000;
+    border: 1px solid #4a2500;
+    padding: 1px 7px;
+    font-size: 11px;
+}
+window.theme-amber .retro-small-button {
+    padding: 1px 6px;
+    font-size: 11px;
+    min-height: 18px;
+}
+window.theme-amber entry {
+    background-color: #1a0d00;
+    color: #ffd27f;
+    border: 1px solid #ffb000;
+    border-radius: 0;
+    padding: 3px 6px;
+    caret-color: #ffb000;
+}
+window.theme-amber .retro-frame {
+    background-color: #241300;
+    border: 1px solid #4a2500;
+    border-radius: 0;
+    padding: 4px;
+}
+window.theme-amber .retro-frame > label {
+    color: #ffb000;
+    font-weight: bold;
+    font-size: 11px;
+}
+window.theme-amber .retro-sidebar { background-color: #2a1600; }
+window.theme-amber .retro-roombar {
+    background-color: #241300;
+    border-bottom: 1px solid #4a2500;
+}
+window.theme-amber .retro-statusbar {
+    background-color: #4a2500;
+    border-top: 1px solid #ffb000;
+    color: #ffd27f;
+}
+window.theme-amber .retro-status-text { color: #ffd27f; }
+window.theme-amber .retro-clock { color: #ffb000; }
+window.theme-amber .retro-chat {
+    background-color: #fff4d6;
+    color: #2a1600;
+}
+window.theme-amber listbox {
+    background-color: #1a0d00;
+    border: 1px solid #4a2500;
+    border-radius: 0;
+}
+window.theme-amber listbox row {
+    background-color: #1a0d00;
+    color: #ffd27f;
+    border-radius: 0;
+    padding: 1px 3px;
+}
+window.theme-amber listbox row:hover { background-color: #3a2000; }
+window.theme-amber listbox row:selected {
+    background-color: #5a3500;
+    color: #ffe6a8;
+}
+window.theme-amber listbox row:selected label { color: #ffe6a8; }
+window.theme-amber .selected-room { background-color: #5a3500; }
+window.theme-amber .selected-room label { color: #ffe6a8; }
+window.theme-amber progressbar trough {
+    background-color: #1a0d00;
+    border: 1px solid #4a2500;
+    border-radius: 0;
+    min-height: 14px;
+}
+window.theme-amber progressbar progress {
+    background-color: #ffb000;
+    border-radius: 0;
+    min-height: 14px;
+}
+window.theme-amber expander title {
+    background-color: #2a1600;
+    color: #ffb000;
+    font-size: 11px;
+    font-weight: bold;
+}
+window.theme-amber .retro-dialog { background-color: #2a1600; }
+window.theme-amber .retro-dialog .retro-dialog-title { color: #ffb000; }
+
+/* Nudge flash */
+.nudge-flash {
+    background-color: #ffcc00;
+    border: 3px solid #cc0000;
+}
+
+/* ============================================================
+   Direct widget classes (override Adwaita background images)
+   ============================================================ */
+.retro-button,
+.retro-button-primary,
+.retro-small-button,
+.retro-header-button {
+    background-image: none;
+    background-color: #c0c0c0;
+    color: #000000;
+    border: 2px solid #808080;
+    border-radius: 0;
+    padding: 3px 9px;
+    box-shadow: inset 1px 1px #ffffff, inset -1px -1px #000000;
+    text-shadow: none;
+    min-height: 20px;
+}
+.retro-button-primary {
+    color: #000080;
+    font-weight: bold;
+}
+.retro-small-button {
+    padding: 1px 6px;
+    font-size: 11px;
+    min-height: 18px;
+}
+.retro-header-button {
+    padding: 1px 7px;
+    font-size: 11px;
+    min-height: 18px;
+    background-color: #c0c0c0;
+    color: #000000;
+    border: 1px solid #ffffff;
+    border-right-color: #000000;
+    border-bottom-color: #000000;
+    box-shadow: none;
+}
+.retro-button:hover,
+.retro-button-primary:hover,
+.retro-small-button:hover,
+.retro-header-button:hover {
+    background-color: #d0d0d0;
+}
+.retro-button:active,
+.retro-button-primary:active {
+    box-shadow: inset 1px 1px #000000, inset -1px -1px #ffffff;
+}
+
+.retro-entry {
+    background-image: none;
+    background-color: #ffffff;
+    color: #000000;
+    border: 2px solid #808080;
+    border-radius: 0;
+    padding: 3px 6px;
+    box-shadow: inset 1px 1px #000000, inset -1px -1px #ffffff;
+    caret-color: #000000;
+}
+
+.retro-header {
+    background-image: none;
+    background-color: #000080;
+    color: #ffffff;
+    border-radius: 0;
+    min-height: 30px;
+    border: none;
+    box-shadow: none;
+}
+.retro-header-title { color: #ffffff; }
+
+.retro-frame {
+    background-image: none;
+    background-color: #c0c0c0;
+    border: 1px solid #808080;
+    border-radius: 0;
+    box-shadow: inset 1px 1px #ffffff, inset -1px -1px #808080;
+}
+
+.retro-sidebar {
+    background-image: none;
+    background-color: #c0c0c0;
+}
+
+.retro-roombar {
+    background-image: none;
+    background-color: #c0c0c0;
+    border-bottom: 1px solid #808080;
+}
+
+.retro-statusbar {
+    background-image: none;
+    background-color: #c0c0c0;
+    border-top: 1px solid #ffffff;
+    color: #000000;
+}
+
+.retro-chat {
+    background-image: none;
+    background-color: #ffffff;
+    color: #111111;
+}
+
+listbox, listbox row, progressbar trough, progressbar progress {
+    background-image: none;
+}
+
+/* ---------- CRT override ---------- */
+window.theme-crt .retro-root { background-color: #0b1f0b; color: #aaffaa; }
+window.theme-crt .retro-button,
+window.theme-crt .retro-button-primary,
+window.theme-crt .retro-small-button,
+window.theme-crt .retro-header-button {
+    background-color: #123312;
+    color: #aaffaa;
+    border: 1px solid #33ff66;
+    box-shadow: none;
+}
+window.theme-crt .retro-button-primary { color: #66ff99; font-weight: bold; }
+window.theme-crt .retro-header-button {
+    background-color: #0b1f0b;
+    color: #33ff66;
+    border: 1px solid #1f4f1f;
+}
+window.theme-crt .retro-header {
+    background-color: #003300;
+    color: #aaffaa;
+    border-bottom: 1px solid #33ff66;
+}
+window.theme-crt .retro-header-title { color: #33ff66; }
+window.theme-crt .retro-entry {
+    background-color: #061006;
+    color: #aaffaa;
+    border: 1px solid #33ff66;
+    box-shadow: none;
+    caret-color: #33ff66;
+}
+window.theme-crt .retro-frame {
+    background-color: #0a1a0a;
+    border: 1px solid #1f4f1f;
+    box-shadow: none;
+}
+window.theme-crt .retro-sidebar { background-color: #0b1f0b; }
+window.theme-crt .retro-roombar {
+    background-color: #0a1a0a;
+    border-bottom: 1px solid #1f4f1f;
+}
+window.theme-crt .retro-statusbar {
+    background-color: #003300;
+    border-top: 1px solid #33ff66;
+    color: #aaffaa;
+}
+window.theme-crt .retro-chat { background-color: #e8ffe8; color: #062006; }
+window.theme-crt .retro-title { color: #33ff66; }
+window.theme-crt .retro-subtitle { color: #66cc66; }
+window.theme-crt listbox { background-color: #061006; border: 1px solid #1f4f1f; }
+window.theme-crt listbox row { background-color: #061006; color: #aaffaa; }
+window.theme-crt listbox row:hover { background-color: #123312; }
+window.theme-crt listbox row:selected { background-color: #1d4d1d; color: #66ff99; }
+window.theme-crt listbox row:selected label { color: #66ff99; }
+window.theme-crt .selected-room { background-color: #1d4d1d; }
+window.theme-crt .selected-room label { color: #66ff99; }
+window.theme-crt progressbar trough { background-color: #061006; border: 1px solid #1f4f1f; }
+window.theme-crt progressbar progress { background-color: #33ff66; }
+window.theme-crt .retro-dialog { background-color: #0b1f0b; }
+
+/* ---------- Amber override ---------- */
+window.theme-amber .retro-root { background-color: #2a1600; color: #ffd27f; }
+window.theme-amber .retro-button,
+window.theme-amber .retro-button-primary,
+window.theme-amber .retro-small-button,
+window.theme-amber .retro-header-button {
+    background-color: #3a2000;
+    color: #ffd27f;
+    border: 1px solid #ffb000;
+    box-shadow: none;
+}
+window.theme-amber .retro-button-primary { color: #ffd27f; font-weight: bold; }
+window.theme-amber .retro-header-button {
+    background-color: #2a1600;
+    color: #ffb000;
+    border: 1px solid #4a2500;
+}
+window.theme-amber .retro-header {
+    background-color: #4a2500;
+    color: #ffd27f;
+    border-bottom: 1px solid #ffb000;
+}
+window.theme-amber .retro-header-title { color: #ffb000; }
+window.theme-amber .retro-entry {
+    background-color: #1a0d00;
+    color: #ffd27f;
+    border: 1px solid #ffb000;
+    box-shadow: none;
+    caret-color: #ffb000;
+}
+window.theme-amber .retro-frame {
+    background-color: #241300;
+    border: 1px solid #4a2500;
+    box-shadow: none;
+}
+window.theme-amber .retro-sidebar { background-color: #2a1600; }
+window.theme-amber .retro-roombar {
+    background-color: #241300;
+    border-bottom: 1px solid #4a2500;
+}
+window.theme-amber .retro-statusbar {
+    background-color: #4a2500;
+    border-top: 1px solid #ffb000;
+    color: #ffd27f;
+}
+window.theme-amber .retro-chat { background-color: #fff4d6; color: #2a1600; }
+window.theme-amber .retro-title { color: #ffb000; }
+window.theme-amber .retro-subtitle { color: #d99a3a; }
+window.theme-amber listbox { background-color: #1a0d00; border: 1px solid #4a2500; }
+window.theme-amber listbox row { background-color: #1a0d00; color: #ffd27f; }
+window.theme-amber listbox row:hover { background-color: #3a2000; }
+window.theme-amber listbox row:selected { background-color: #5a3500; color: #ffe6a8; }
+window.theme-amber listbox row:selected label { color: #ffe6a8; }
+window.theme-amber .selected-room { background-color: #5a3500; }
+window.theme-amber .selected-room label { color: #ffe6a8; }
+window.theme-amber progressbar trough { background-color: #1a0d00; border: 1px solid #4a2500; }
+window.theme-amber progressbar progress { background-color: #ffb000; }
+window.theme-amber .retro-dialog { background-color: #2a1600; }
