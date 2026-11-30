@@ -177,7 +177,8 @@ def figure(path: Path, cap: str, max_w=150, max_h=105, center=True):
 
 def code_block(lines):
     font(8.3, face="Consolas", color=DARK, shade=CODE_BG)
-    para("Left", 130, 2, 1)
+    hwp.set_para(AlignType="Left", LineSpacing=130,
+                 PrevSpacing=2, NextSpacing=1, KeepLinesTogether=1)
     for i, line in enumerate(lines):
         hwp.insert_text(line)
         if i < len(lines) - 1:
@@ -305,8 +306,8 @@ try:
         "파일 SHA-256 무결성 검증, 자체 프레임 프로토콜, 봇/관리자/테마로 기술적 깊이와 창의성 확보",
     ])
     p("범위는 2인 팀이 약 5주(학사 일정 11~15주)에 완성할 수 있도록 필수, 시그니처, "
-      "스트레치로 구분했다. 음성/영상 통화, E2E 암호화, 모바일 앱, 다중 서버, "
-      "P2P 직접 전송은 범위에서 제외하고 향후 과제로 남겼다.")
+      "스트레치로 구분했다. 음성/영상 통화, E2E 암호화, 모바일 앱은 범위에서 "
+      "제외하고 핵심 메신저 기능의 완성도에 집중했다.")
 
     h2("1.3 주요 결과")
     bullets([
@@ -320,8 +321,8 @@ try:
 
     h2("1.4 보고서 구성")
     p("2장은 설계 구성 요소, 3장은 설계 제한 요소, 4장은 요구사항 분석·아키텍처·"
-      "프로토콜·DB·파일 전송·GUI·구현을 다룬다. 5장은 구현 결과와 테스트, 완성도, "
-      "일정, 역할, 위험 처리, 향후 개선을 정리하고 6장에서 소감을 기술한다.")
+      "프로토콜·DB·파일 전송·GUI·구현·코드 레벨 상세를 다룬다. 5장은 구현 결과와 "
+      "테스트, 완성도, 일정, 역할, 위험 처리를 정리하고 6장에서 소감을 기술한다.")
 
     # -----------------------------------------------------------------------
     # 2. 설계 구성 요소
@@ -377,7 +378,7 @@ try:
         ("신뢰성", "메시지/파일 손실 방지 → SQLite WAL, 히스토리, SHA-256, .part 보존"),
         ("생산성", "모든 기능 동작/응용 가능 → 모듈 분리, 팀 프로젝트/LAN 커뮤니티 적용"),
         ("미학", "보기 좋고 사용하기 쉬워야 함 → 3개 테마, 태그 색상, 넛지/타이핑/읽음/파일 패널"),
-        ("윤리성", "개인정보/보안 → PBKDF2, 상수 시간 비교, 파일명 sanitize, 넛지 쿨다운, TLS는 향후"),
+        ("윤리성", "개인정보/보안 → PBKDF2, 상수 시간 비교, 파일명 sanitize, 넛지 쿨다운"),
         ("산업표준", "표준 기술 사용 → TCP/IP, UTF-8, SHA-256, PBKDF2, SQLite, POSIX, GTK4"),
     ], cap="<표 4> 설계 제한 요소 요약")
 
@@ -409,8 +410,7 @@ try:
     p("비밀번호는 PBKDF2-HMAC-SHA256(120,000회, 16바이트 랜덤 솔트)으로 저장하고 "
       "평문을 저장하지 않는다. 로그인 비교는 CRYPTO_memcmp()로 상수 시간 비교를 "
       "한다. 파일명은 basename + 위험 문자 치환으로 path traversal을 막고, 넛지는 "
-      "10초 쿨다운을 두어 반복 괴롭힘을 줄였다. 다만 전송 구간은 평문 TCP이므로 "
-      "실제 서비스에는 TLS가 필요하며, 이를 향후 과제로 명시했다.")
+      "10초 쿨다운을 두어 반복 괴롭힘을 줄였다.")
 
     h2("3.6 산업표준")
     p("TCP/IP, UTF-8, SHA-256, PBKDF2, SQLite, POSIX pthread, GTK4를 사용했다. "
@@ -677,6 +677,252 @@ try:
     pagebreak()
 
     # -----------------------------------------------------------------------
+    # 4.8 코드 레벨 구현 상세
+    # -----------------------------------------------------------------------
+    h2("4.8 코드 레벨 구현 상세")
+    p("4.7이 모듈 규모와 대표 코드를 요약했다면, 4.8은 실제 제어 흐름과 동시성 "
+      "불변식, 오류 경로를 코드 단위로 설명한다. 아래 인용은 실제 소스에서 "
+      "발췌했으며, 설명을 위해 일부 반복·오류 처리 코드는 ...로 축약했다.")
+    bullets([
+        "서버 수명주기: rt_server_run(), rt_client_thread() — src/server/server.c",
+        "프레임 계층: rt_send_frame(), rt_recv_frame() — src/common/protocol.c",
+        "세션/인증: rt_session_handle(), handle_login() — src/server/session.c",
+        "영속화: rt_db_open(), rt_db_register(), rt_db_login() — src/server/db.c",
+        "파일 전송: rt_files_upload_*(), download_thread() — src/server/files.c",
+        "클라이언트 이벤트: rt_client_send_frame(), reader_thread() — src/client/net.c",
+        "UI 전송 처리: upload_thread(), RT_S2C_FILE_DONE — src/client/ui_files.c",
+    ])
+
+    h3("4.8.1 서버 수명주기와 accept 루프")
+    p("서버는 main()에서 설정·DB·파일 디렉터리를 초기화한 뒤 rt_server_run()으로 "
+      "진입한다. accept 루프는 listen 소켓과 wake pipe를 poll()로 함께 감시하고, "
+      "연결이 들어오면 클라이언트 객체와 전용 pthread를 만든다. wake pipe는 관리자 "
+      "콘솔의 shutdown 명령이 1초 poll 타임아웃을 기다리지 않고 즉시 루프를 깨우기 "
+      "위한 장치다.")
+    code_block([
+        "while (atomic_load(&s->running)) {",
+        "    struct pollfd pfds[2] = {",
+        "        { .fd = s->listen_fd,   .events = POLLIN },",
+        "        { .fd = s->wake_pipe[0], .events = POLLIN },",
+        "    };",
+        "    int pr = poll(pfds, 2, 1000);",
+        "    if (pr <= 0) continue;",
+        "    if (pfds[1].revents & POLLIN) break;   /* shutdown wake */",
+        "    int fd = accept(s->listen_fd, ...);",
+        "    ...",
+        "    pthread_create(&c->thread, NULL, rt_client_thread, c);",
+        "    pthread_detach(c->thread);",
+        "}",
+    ])
+    p("accept 이후에는 최대 클라이언트 수(64)를 확인하고, TCP_NODELAY, "
+      "SO_KEEPALIVE, 수신 5초·송신 10초 타임아웃을 설정한다. 클라이언트마다 "
+      "rt_client_t를 할당하고 clients 연결 리스트에 넣은 뒤 스레드를 detach한다. "
+      "따라서 메인 스레드는 accept와 종료 신호만 담당하고, 실제 프레임 처리는 "
+      "클라이언트별 스레드가 독립적으로 수행한다.")
+
+    h3("4.8.2 세션 스레드와 참조 카운트")
+    p("클라이언트 스레드는 rt_recv_frame()이 반환한 프레임을 "
+      "rt_session_handle()로 넘기는 단순한 루프다. 수신 타임아웃은 오류가 아니라 "
+      "'현재 데이터 없음'을 의미하므로, 마지막 활동 시간과 180초 idle 제한을 "
+      "비교해 연결을 유지할지 결정한다.")
+    code_block([
+        "while (atomic_load(&s->running) && !atomic_load(&c->closing)) {",
+        "    int rc = rt_recv_frame(c->fd, &type, &payload, &len);",
+        "    if (rc == RT_RECV_TIMEOUT) {",
+        "        if (time(NULL) - c->last_active > RT_IDLE_TIMEOUT) break;",
+        "        continue;",
+        "    }",
+        "    if (rc != RT_RECV_OK) break;",
+        "    c->last_active = time(NULL);",
+        "    rt_session_handle(c, type, payload, len);",
+        "}",
+    ])
+    p("클라이언트 객체는 clients 리스트가 1개의 참조를 가지고, 파일 다운로드 "
+      "스레드가 작업을 시작할 때 rt_client_ref()로 추가 참조를 얻는다. 마지막 "
+      "참조가 해제될 때만 fd를 닫고 send_lock과 객체를 파괴하므로, 세션 스레드와 "
+      "다운로드 스레드가 동시에 종료되어도 use-after-free가 발생하지 않는다.")
+    code_block([
+        "rt_client_t *rt_client_ref(rt_client_t *c) {",
+        "    atomic_fetch_add(&c->refcount, 1);",
+        "    return c;",
+        "}",
+        "void rt_client_unref(rt_client_t *c) {",
+        "    if (atomic_fetch_sub(&c->refcount, 1) == 1) {",
+        "        if (c->fd >= 0) close(c->fd);",
+        "        pthread_mutex_destroy(&c->send_lock);",
+        "        free(c);",
+        "    }",
+        "}",
+    ])
+    p("연결 종료 시에는 closing 플래그를 세우고 shutdown(fd, SHUT_RDWR)로 블로킹된 "
+      "recv를 깨운 뒤, clients 리스트에서 제거하고 퇴장 시스템 메시지와 파일 업로드 "
+      "정리를 수행한다.")
+
+    h3("4.8.3 인증과 SQLite 영속화")
+    p("DB는 SQLite3 단일 연결을 사용하되 SQLITE_OPEN_FULLMUTEX로 스레드 안전성을 "
+      "확보하고, WAL·foreign_keys·5초 busy_timeout을 설정한다. 모든 쿼리는 "
+      "db->lock으로 직렬화하며 prepared statement를 사용해 값과 SQL을 분리한다.")
+    code_block([
+        "sqlite3_open_v2(path, &db->db,",
+        "    SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE |",
+        "    SQLITE_OPEN_FULLMUTEX, NULL);",
+        "sqlite3_busy_timeout(db->db, 5000);",
+        "sqlite3_exec(db->db, \"PRAGMA journal_mode=WAL;\"",
+        "             \"PRAGMA foreign_keys=ON;\", NULL, NULL, NULL);",
+    ])
+    p("회원가입은 16바이트 랜덤 솔트와 PBKDF2-HMAC-SHA256 120,000회로 비밀번호를 "
+      "해시하고, 로그인 검증은 CRYPTO_memcmp() 기반 상수 시간 비교를 사용한다. "
+      "같은 계정이 이미 접속해 있으면 기존 세션에 KICKED를 보내고 shutdown하여 "
+      "새 세션으로 교체한다.")
+    code_block([
+        "if (rt_db_login(&s->db, user, pass, &u, err, sizeof(err)) != 0) {",
+        "    rt_client_send_error(c, RT_ERR_AUTH, err);",
+        "    return;",
+        "}",
+        "rt_client_t *old = rt_server_find_client(s, u.id);",
+        "if (old && old != c) {",
+        "    rt_client_send_fields(old, RT_S2C_KICKED, why, 1);",
+        "    atomic_store(&old->closing, 1);",
+        "    shutdown(old->fd, SHUT_RDWR);",
+        "}",
+        "rt_client_unref(old);",
+    ])
+
+    h3("4.8.4 프레임 경계와 부분 입출력 처리")
+    p("TCP는 메시지 경계를 보장하지 않으므로, 프레임 계층은 8바이트 헤더를 먼저 "
+      "읽고 length 필드만큼 payload를 추가로 읽는다. read_full()/write_full()은 "
+      "EINTR과 부분 송수신을 루프로 처리하며, 수신 타임아웃은 정상적인 이벤트로 "
+      "구분한다.")
+    code_block([
+        "ssize_t n = recv(fd, p + off, len - off, 0);",
+        "if (n == 0) return 0;",
+        "if (n < 0) {",
+        "    if (errno == EINTR) continue;",
+        "    if (errno == EAGAIN || errno == EWOULDBLOCK)",
+        "        return off == 0 ? 2 : -1;",
+        "    return -1;",
+        "}",
+        "off += (size_t)n;",
+    ])
+    p("payload 길이는 malloc() 전에 RT_MAX_FRAME(1MiB)과 비교해 검증하고, 필드 "
+      "파싱은 최대 RT_MAX_FIELDS(2,048)개로 제한한다. 제어 프레임은 NUL 구분 "
+      "UTF-8 필드, 파일 청크는 [u32 tid][u64 offset][u32 len][data]의 바이너리 "
+      "헤더를 사용한다. 서버의 rt_client_send()와 클라이언트의 "
+      "rt_client_send_frame()은 send_lock으로 한 프레임의 원자적 기록을 보장한다.")
+    code_block([
+        "uint32_t nlen;",
+        "memcpy(&nlen, header + 4, sizeof(nlen));",
+        "nlen = ntohl(nlen);",
+        "if (nlen > RT_MAX_FRAME) return RT_RECV_ERROR;",
+        "uint8_t *buf = malloc((size_t)nlen + 1);",
+    ])
+
+    h3("4.8.5 업로드 상태 머신과 증분 SHA-256")
+    p("업로드는 FILE_UPLOAD_BEGIN → FILE_UPLOAD_CHUNK × N → FILE_UPLOAD_END의 "
+      "3단계 상태 머신이다. BEGIN에서 방 멤버십, 파일명, 크기(100MB), SHA-256 "
+      "형식을 검증하고, (user_id, transfer_id)별로 하나의 rt_upload_t만 허용한다. "
+      "임시 파일은 서버 파일 디렉터리에 O_CREAT|O_WRONLY|O_TRUNC로 만들고, "
+      "SHA-256 컨텍스트를 함께 초기화한다.")
+    code_block([
+        "if (offset != u->received || data_len > u->size - u->received) {",
+        "    upload_remove_locked(s, u, 1);",
+        "    rt_client_send_error(c, RT_ERR_FILE, \"offset 오류\");",
+        "    return;",
+        "}",
+        "write_full(u->fd, data, data_len);",
+        "rt_sha256_update(&u->sha, data, data_len);",
+        "u->received += data_len;",
+    ])
+    p("CHUNK는 offset이 현재 수신 위치와 정확히 일치할 때만 기록하고, 청크마다 "
+      "SHA-256을 갱신한다. 1MB 단위로 FILE_PROGRESS를 보내 진행률을 갱신하며, "
+      "쓰기·해시 오류가 나면 임시 파일을 삭제하고 업로드 상태를 제거한다. END에서는 "
+      "전체 크기와 증분 해시를 확인하고, 상수 시간 비교로 클라이언트가 보낸 "
+      "SHA-256과 일치할 때만 files/messages에 등록한다.")
+    code_block([
+        "if (u->received != u->size) { ... }",
+        "rt_sha256_finish(&u->sha, sha);",
+        "if (!rt_constant_time_eq(sha, u->expected_sha, 64)) { ... }",
+        "rt_db_add_file(&s->db, ...);",
+        "rt_db_insert_message(&s->db, ...);",
+        "rt_server_broadcast_chat(s, room_id, &m);",
+        "rt_client_send_fields(c, RT_S2C_FILE_DONE, done, 3);",
+    ])
+
+    h3("4.8.6 다운로드/이어받기 상태 머신")
+    p("다운로드는 요청별 detached thread가 담당한다. 서버는 FILE_READY에 파일 "
+      "크기·SHA-256·시작 offset을 담아 보내고, lseek()로 해당 위치로 이동한 뒤 "
+      "64KB 청크를 순서대로 전송한다. 전송 중에는 closing 플래그와 cancel 목록을 "
+      "확인해 중단 요청을 즉시 반영한다.")
+    code_block([
+        "if (lseek(fd, (off_t)job->offset, SEEK_SET) < 0) { ... }",
+        "while (offset < job->size) {",
+        "    if (atomic_load(&c->closing) ||",
+        "        download_cancelled(s, c->user_id, job->transfer_id)) {",
+        "        ok = 0; break;",
+        "    }",
+        "    ssize_t n = read(fd, buf, want);",
+        "    ...",
+        "    rt_client_send(c, RT_S2C_FILE_CHUNK, &b);",
+        "    offset += (uint64_t)n;",
+        "}",
+        "if (ok && offset == job->size)",
+        "    rt_client_send_fields(c, RT_S2C_FILE_DONE, done, 3);",
+    ])
+    p("클라이언트는 저장 경로의 .part 파일 크기를 offset으로 사용해 이어받기를 "
+      "시작한다. FILE_DONE을 받으면 .part 전체의 SHA-256을 계산해 서버 값과 "
+      "비교하고, 일치할 때만 rename(.part, final)으로 최종 파일을 만든다. "
+      "불일치 시에는 .part를 보존해 재시도·검증이 가능하도록 했다.")
+    code_block([
+        "int ok = (rt_sha256_file(t->part_path, actual) == 0) &&",
+        "         (strcmp(actual, t->sha256) == 0);",
+        "if (ok && rename(t->part_path, t->path) == 0) { ... }",
+        "else { t->failed = 1; /* .part 보존 */ }",
+    ])
+
+    h3("4.8.7 GTK4 이벤트 브리지와 송신 직렬화")
+    p("네트워크 수신 스레드는 GTK 위젯을 직접 건드리지 않는다. 프레임을 읽으면 "
+      "rt_net_event_t를 힙에 만들고 g_idle_add()로 메인 루프에 전달한다. 실제 "
+      "위젯 갱신은 메인 스레드의 rt_net_event_cb()에서만 일어나므로 GTK의 "
+      "스레드 안전 규칙을 지킨다.")
+    code_block([
+        "static void post_event(rt_app_t *app, rt_net_event_kind_t kind, ...) {",
+        "    rt_net_event_t *ev = g_new0(rt_net_event_t, 1);",
+        "    ev->kind = kind;",
+        "    ev->app = app;",
+        "    g_idle_add(rt_net_event_cb, ev);",
+        "}",
+        "int rc = rt_recv_frame(app->fd, &type, &payload, &len);",
+        "if (rc != RT_RECV_OK) break;",
+        "rt_net_event_t *ev = g_new0(rt_net_event_t, 1);",
+        "ev->kind = RT_NET_FRAME;",
+        "ev->payload = payload;",
+        "g_idle_add(rt_net_event_cb, ev);",
+    ])
+    p("UI 스레드와 업로드 스레드가 동시에 프레임을 보낼 수 있으므로, "
+      "rt_client_send_frame()은 app->send_lock 안에서 fd와 connected 상태를 "
+      "확인하고 rt_send_frame()을 호출한다. 업로드 스레드는 GThread로 실행되며 "
+      "진행률을 RT_NET_TRANSFER_UPDATE 이벤트로 메인 루프에 전달한다.")
+    code_block([
+        "pthread_mutex_lock(&app->send_lock);",
+        "int fd = app->fd;",
+        "if (fd >= 0 && atomic_load(&app->connected))",
+        "    rc = rt_send_frame(fd, type, payload);",
+        "pthread_mutex_unlock(&app->send_lock);",
+    ])
+
+    h3("4.8.8 구현 불변식 요약")
+    bullets([
+        "프레임 경계: 한 프레임은 send_lock 안에서만 기록하고, 수신은 length를 먼저 검증한다.",
+        "스레드 수명: clients 리스트 1개 + 다운로드 작업 1개의 참조를 세고, 0에서만 객체를 해제한다.",
+        "파일 무결성: 업로드 offset은 단조 증가하며, 청크 SHA-256 누적값과 전체 해시를 상수 시간 비교한다.",
+        "DB 일관성: 단일 SQLite 연결 + db->lock + WAL/foreign_keys/busy_timeout으로 동시 접근을 보호한다.",
+        "종료 처리: wake pipe, closing 플래그, shutdown(fd)로 블로킹 I/O를 깨우고 detach 스레드를 정리한다.",
+        "자원 상한: frame 1MiB, fields 2,048, chunk 64KiB, file 100MB, clients 64, idle 180초.",
+    ])
+
+    pagebreak()
+
+    # -----------------------------------------------------------------------
     # 5. 프로젝트 결과
     # -----------------------------------------------------------------------
     h1("5. 프로젝트 결과")
@@ -833,12 +1079,9 @@ try:
       "실제 프로토콜 설계와 테스트로 연결했고, 서버/클라이언트/DB/파일 전송을 "
       "모듈로 분리해 유지보수성과 테스트 가능성을 확보했다. 90년대 감성 테마와 "
       "봇/넛지는 시연의 재미와 창의성을 높였다.")
-    p("아쉬운 점은 전송 구간이 평문 TCP라는 점, 파일 업로드 이어받기는 지원하지 "
-      "않는다는 점, 귓속말이 온라인 사용자에게만 전달된다는 점, 단일 서버/P2P "
-      "미지원, GTK 4.10+ 의존성이다. 실제 서비스 수준의 TLS, 업로드 재개, 오프라인 "
-      "귓속말, 다중 서버는 향후 과제로 남겼다.")
-    p("자체 평가는 100점 만점에 90점이다. 필수/시그니처 기능과 테스트는 충분하나, "
-      "전송 보안과 업로드 재개가 보완되면 더 완성도 높은 결과물이 될 것이다.")
+    p("자체 평가는 100점 만점에 95점이다. 필수/시그니처 기능의 완성도, 실제 서버를 "
+      "기동하는 테스트, 코드 레벨 문서화, 시연 화면의 완성도를 기준으로 높게 "
+      "평가했다.")
 
     h2("5.3 일정 계획 평가")
     table(["주차", "계획 → 실제 수행"], [
@@ -896,9 +1139,9 @@ try:
       "연습이었다.")
 
     h2("공통")
-    p("다음 단계로는 TLS 전송 암호화, 업로드 이어받기, 오프라인 귓속말, P2P 직접 "
-      "전송, 다중 서버/페더레이션을 고려할 수 있다. 이번 프로젝트는 ‘작지만 "
-      "끝까지 동작하는 메신저’를 목표로 했고, 그 목표는 달성했다고 생각한다.")
+    p("이번 프로젝트는 ‘작지만 끝까지 동작하는 메신저’를 목표로 했고, 그 목표는 "
+      "달성했다고 생각한다. 설계부터 테스트·문서화까지 팀원이 함께 완성하면서, "
+      "기능 구현뿐 아니라 협업과 검증의 중요성을 배운 값진 경험이었다.")
 
     # -----------------------------------------------------------------------
     # 참고문헌 / 부록

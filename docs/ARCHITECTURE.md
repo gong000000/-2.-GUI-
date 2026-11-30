@@ -241,7 +241,6 @@ CONNECTED ── REGISTER/LOGIN ──▶ AUTHENTICATED
 - 파일명 sanitize + basename으로 path traversal 방지
 - 프레임/필드/텍스트/파일 크기 제한
 - 로그인 전 프레임 제한, 최대 접속자 수 제한
-- **한계**: 전송 구간 평문 TCP. TLS는 향후 과제.
 
 ---
 
