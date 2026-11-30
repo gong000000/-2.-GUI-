@@ -525,8 +525,7 @@ void rt_ui_handle_frame(rt_app_t *app, uint8_t type,
         const char *msg = rt_fields_get(&f, 1);
         if (app->stack &&
             strcmp(gtk_stack_get_visible_child_name(GTK_STACK(app->stack)), "chat") != 0) {
-            /* 인증 실패는 연결을 유지해 같은 화면에서 바로 재시도할 수 있게 한다. */
-            rt_ui_set_login_busy(app, 0, msg);
+            rt_ui_set_login_busy(app, 0, msg);  /* 인증 실패는 연결 유지 */
         } else if (code == RT_ERR_RATE) {
             rt_ui_set_status(app, "%s", msg);
         } else {
