@@ -244,6 +244,7 @@ retrotalk/
 └── docs/
     ├── ARCHITECTURE.md
     ├── PROTOCOL.md
+    ├── PLAN.md
     ├── REPORT.md
     └── screenshots/
 ```
